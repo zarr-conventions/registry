@@ -38,7 +38,7 @@ In brief:
 2. Create `submissions/{uuid}.json` using the schema in `schema/convention.schema.json`
 3. Open a pull request — automated validation runs immediately
 4. Community review period: 14 days
-5. CDG merges or closes with a reason
+5. Registry team merges or closes with a reason.
 
 ## Machine-readable catalog
 
@@ -77,9 +77,9 @@ registry/
 
 ## Governance
 
-The registry is an Affiliated Software Project under
+The registry is part of `zarr-conventions`, an Affiliated Software Project under
 [ZEP0011](https://zarr.dev/zeps/active/ZEP0011.html), coordinated with but
-not subordinate to any domain-specific effort such as GeoZarr. Domain-specific
+not subordinate to any domain-specific effort. Domain-specific
 projects may maintain their own curated views of the registry without affecting
 registration or deprecation decisions.
 

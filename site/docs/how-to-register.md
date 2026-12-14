@@ -22,9 +22,9 @@ and the community review process provides feedback.
 ## The review process
 
 A new submission opens a 14-day community review period. During this time
-anyone can comment on the GitHub PR. The CDG reviews the submission and any
-comments made on the PR and then either merges it (accepted) or closes it
-with a reason (rejected).
+anyone can comment on the GitHub PR. The registry team reviews the submission
+and any comments made on the PR and then either merges it (accepted) or closes
+it with a reason (rejected).
 
 When comments require a significant change in the convention, the review
 period may be extended.
@@ -82,7 +82,7 @@ Minor updates — maintainer changes, new implementations, tag adjustments,
 DOI additions, new versions — are handled by a modification PR
 directly against the file in `registry/`. These go through a lighter review:
 automated checks only, auto-merge after 7 days with no objection or
-immediately on CDG approval.
+immediately on explicit approval.
 
 Material changes — name, namespace, description, or composition
 relationships — require a new convention entry. A convention that is really

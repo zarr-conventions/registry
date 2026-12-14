@@ -1,6 +1,6 @@
 # Registering a convention
 
-This directory holds convention submissions that are awaiting CDG review.
+This directory holds convention submissions that are awaiting review.
 Once accepted, entries are moved to `registry/` and become permanent.
 
 ## Who can submit
@@ -86,7 +86,7 @@ commit); each `schema_url` must be unique in the registry. On acceptance the
 registry stores these three fields as the first entry of the convention's
 `versions` array; later versions are added by a modification PR.
 
-**Do not set** `registered` or `status_changed` — these are added by the CDG on merge.
+**Do not set** `registered` or `status_changed` — these are added automatically on merge.
 
 If your convention uses other conventions, enter the UUIDs of those other conventions
 in the `composes` field as a comma-separated list of double-quoted UUIDs. Use
@@ -105,6 +105,8 @@ like so:
 }
 ```
 
+Save the file to a **new branch**. Do not try to save the file to the `main` branch.
+
 ### 3. Validate locally
 
 If you have `ajv-cli` installed:
@@ -120,10 +122,8 @@ ease of editing and validation.
 
 ### 4. Open a pull request
 
-Open a PR against `main`. Use the PR template and fill in the **New convention
-submission** section. Delete the other sections.
-
-Commit the PR to a new branch.
+Open a PR of your new branch against `main`. Use the PR template and fill in the
+**New convention submission** section. Delete the other sections.
 
 The validation workflow will run automatically. If it passes, the PR will be
 labelled `staged` and a comment will be posted with the review period end date.
@@ -133,8 +133,8 @@ registry.
 ### 5. Community review
 
 The review period is **14 days** from submission. During this time, anyone can
-leave comments on the PR. The CDG will review and either merge or close the PR
-with a reason after the review period ends.
+leave comments on the PR. The registration team  will review and either merge or
+close the PR with a reason after the review period ends.
 
 You may be asked to revise the submission during the review period. To do so,
 push changes to your branch — the validation workflow will re-run automatically.
