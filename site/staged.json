@@ -73,5 +73,44 @@
     "_pr_url": "https://github.com/zarr-conventions/registry/pull/11",
     "_pr_number": 11,
     "submitted": "2026-12-13"
+  },
+  {
+    "uuid": "6ca4454a-658a-4348-a667-b39ced0e58cb",
+    "name": "coords",
+    "namespace": {
+      "style": "prefixed",
+      "key": "coords:"
+    },
+    "title": "Coords: Index-to-Coordinate Mapping",
+    "description": "Domain-agnostic mapping between Zarr array index space and coordinate space. The convention associates each dimension of a Zarr array (or tuple of dimensions, for auxiliary and multi-dimensional coordinates) with a coordinate descriptor that states how the coordinate values are represented and where they live: an explicit sibling coordinate array (the NetCDF / CF / Xarray model, including auxiliary and curvilinear coordinates via indexed_by), short inline value vectors, an implicit regularly spaced start/end/step interval (numeric or ISO 8601 temporal), or delegation to another convention via a reference descriptor (e.g. the spatial convention's affine geotransform, the GeoTIFF / GDAL model). It treats temporal, vertical, spectral, categorical, spatial and domain-specific axes uniformly, relies on Zarr v3 dimension_names rather than introducing new dimension fields, and leaves coordinate semantics (units, calendar, standard names) to other specifications such as CF.",
+    "maintainers": [
+      "@christophenoel"
+    ],
+    "maturity": "proposed",
+    "tags": [
+      "coordinates",
+      "dimensions",
+      "indexing",
+      "multidimensional",
+      "geospatial",
+      "temporal",
+      "curvilinear"
+    ],
+    "composes": [
+      "689b58e2-cf7b-45e0-9fff-9cfc0883d6b4",
+      "f17cb550-5864-4468-aeb7-f3180cfb622f",
+      "d35379db-88df-4056-af3a-620245f8e347"
+    ],
+    "implementations": [],
+    "versions": [
+      {
+        "version": "v0.1",
+        "schema_url": "https://raw.githubusercontent.com/christophenoel/zarr-coords/refs/tags/v0.1/schema.json",
+        "spec_url": "https://raw.githubusercontent.com/christophenoel/zarr-coords/refs/tags/v0.1/README.md"
+      }
+    ],
+    "_pr_url": "https://github.com/zarr-conventions/registry/pull/12",
+    "_pr_number": 12,
+    "submitted": "2026-12-15"
   }
 ]
