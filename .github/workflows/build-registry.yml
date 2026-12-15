@@ -9,7 +9,11 @@ on:
       - "registry/**.json"
       - "submissions/**.json"
       - "site/**"
-  pull_request:
+  # pull_request_target runs in the context of main with a write token, also for PRs
+  # from forks. SAFE ONLY BECAUSE the jobs triggered by it never check out or run
+  # code from the PR: submissions are read through the API as data, and every
+  # value taken from them is passed through env, never interpolated into a script.
+  pull_request_target:
     types: [opened, reopened, synchronize, labeled]
     paths:
       - "submissions/**.json"
@@ -29,10 +33,11 @@ concurrency:
 jobs:
   # ── Label and comment on new submission PRs ──────────────────────────────
   stage-submission:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request_target'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
+        # Default ref (main). Never check out the PR head in a pull_request_target job.
         uses: actions/checkout@v4
 
       - name: Setup Node.js
@@ -44,14 +49,14 @@ jobs:
         id: details
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          PR_NUMBER=${{ github.event.pull_request.number }}
 
           FILES=$(curl -s \
             -H "Authorization: Bearer $GH_TOKEN" \
             -H "Accept: application/vnd.github.v3+json" \
             "https://api.github.com/repos/${{ github.repository }}/pulls/${PR_NUMBER}/files" \
-            | jq -r '.[] | select(.status == "added") | select(.filename | startswith("submissions/")) | select(.filename | endswith(".json")) | .filename')
+            | jq -r '.[] | select(.status == "added") | select(.filename | test("^submissions/[0-9a-f-]{36}\\.json$")) | .filename')
 
           if [ -z "$FILES" ]; then
             echo "no_new=true" >> $GITHUB_OUTPUT
@@ -65,10 +70,13 @@ jobs:
             -H "Authorization: Bearer $GH_TOKEN" \
             "$RAW_URL" > /tmp/submission.json
 
-          NAME=$(jq -r '.name' /tmp/submission.json)
-          TITLE=$(jq -r '.title // ""' /tmp/submission.json)
-          NAMESPACE_KEY=$(jq -r '.namespace.key // ""' /tmp/submission.json)
-          MATURITY=$(jq -r '.maturity // "proposed"' /tmp/submission.json)
+          # Values come from the submission (untrusted): strip control characters
+          # (no extra outputs via newlines) and limit the length
+          clean() { jq -r "$1" /tmp/submission.json | tr -d '\000-\037' | cut -c1-200; }
+          NAME=$(clean '.name')
+          TITLE=$(clean '.title // ""')
+          NAMESPACE_KEY=$(clean '.namespace.key // ""')
+          MATURITY=$(clean '.maturity // "proposed"')
           REVIEW_END=$(date -u -d '+14 days' +%Y-%m-%d 2>/dev/null || date -u -v+14d +%Y-%m-%d)
 
           echo "name=$NAME" >> $GITHUB_OUTPUT
@@ -113,13 +121,19 @@ jobs:
       - name: Post review period comment
         if: steps.details.outputs.no_new != 'true'
         uses: actions/github-script@v7
+        env:
+          S_NAME: ${{ steps.details.outputs.name }}
+          S_TITLE: ${{ steps.details.outputs.title }}
+          S_KEY: ${{ steps.details.outputs.namespace_key }}
+          S_MATURITY: ${{ steps.details.outputs.maturity }}
+          S_REVIEW_END: ${{ steps.details.outputs.review_end }}
         with:
           script: |
-            const name = '${{ steps.details.outputs.name }}';
-            const title = '${{ steps.details.outputs.title }}';
-            const key = '${{ steps.details.outputs.namespace_key }}';
-            const maturity = '${{ steps.details.outputs.maturity }}';
-            const reviewEnd = '${{ steps.details.outputs.review_end }}';
+            const name = process.env.S_NAME;
+            const title = process.env.S_TITLE;
+            const key = process.env.S_KEY;
+            const maturity = process.env.S_MATURITY;
+            const reviewEnd = process.env.S_REVIEW_END;
             const display = title ? `**${name}** — ${title}` : `**${name}**`;
             await github.rest.issues.createComment({
               owner: context.repo.owner,

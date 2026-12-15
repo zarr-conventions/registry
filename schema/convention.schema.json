@@ -80,12 +80,14 @@
           "schema_url": {
             "type": "string",
             "format": "uri",
-            "description": "URL of the JSON schema of this version (permanent reference: a tag or commit, not a moving branch)"
+            "description": "URL of the JSON schema of this version (permanent reference: a tag or commit, not a moving branch)",
+            "pattern": "^https?://"
           },
           "spec_url": {
             "type": "string",
             "format": "uri",
-            "description": "URL of the specification document of this version"
+            "description": "URL of the specification document of this version",
+            "pattern": "^https?://"
           }
         }
       }
@@ -155,7 +157,8 @@
           },
           "url": {
             "type": "string",
-            "format": "uri"
+            "format": "uri",
+            "pattern": "^https?://"
           },
           "language": {
             "type": "string",

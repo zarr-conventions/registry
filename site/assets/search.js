@@ -223,9 +223,9 @@ function renderCard(entry) {
   const prLink =
     config.showPrLink && reviewVersion
       ? `<span class="card-pr-link">
-          <a href="${esc(reviewVersion.spec_url)}" target="_blank" rel="noopener"
+          <a href="${esc(safeUrl(reviewVersion.spec_url))}" target="_blank" rel="noopener"
              onclick="event.stopPropagation()">Specification →</a>
-          <a href="${esc(reviewVersion.schema_url)}" target="_blank" rel="noopener"
+          <a href="${esc(safeUrl(reviewVersion.schema_url))}" target="_blank" rel="noopener"
              onclick="event.stopPropagation()">Schema →</a>
         </span>`
       : "";
@@ -294,7 +294,7 @@ function openModal(entry, addToStack = true) {
             const name = (nameIndex[uuid] || uuid) + (ver ? " " + ver : "");
             return `<a href="#" class="badge badge-tag badge-link"
                    data-uuid="${esc(uuid)}"
-                   onclick="navigateToUuid(event, '${esc(uuid)}')">${esc(name)}</a>`;
+                   data-nav-uuid="${esc(uuid)}">${esc(name)}</a>`;
           })
           .join(" ")
       : '<span class="muted">none</span>';
@@ -306,7 +306,7 @@ function openModal(entry, addToStack = true) {
             const name = nameIndex[uuid] || uuid;
             return `<a href="#" class="badge badge-tag badge-link"
                    data-uuid="${esc(uuid)}"
-                   onclick="navigateToUuid(event, '${esc(uuid)}')">${esc(name)}</a>`;
+                   data-nav-uuid="${esc(uuid)}">${esc(name)}</a>`;
           })
           .join(" ")
       : '<span class="muted">none</span>';
@@ -331,7 +331,7 @@ function openModal(entry, addToStack = true) {
     ? `<div class="modal-section">
          <h3>Supersedes</h3>
          <p><a href="#" class="badge badge-tag badge-link"
-                onclick="navigateToUuid(event, '${esc(entry.supersedes)}')">${esc(nameIndex[entry.supersedes] || entry.supersedes)}</a></p>
+                data-nav-uuid="${esc(entry.supersedes)}">${esc(nameIndex[entry.supersedes] || entry.supersedes)}</a></p>
        </div>`
     : "";
 
@@ -428,7 +428,7 @@ function openModal(entry, addToStack = true) {
       <h3>${(entry.versions || []).length > 1 ? "Versions" : "Version"}</h3>
       ${(entry.versions || [])
         .map(
-          (v) => `<p>${v.version ? `<strong>${esc(v.version)}</strong> &middot; ` : ""}<a href="${esc(v.spec_url)}" target="_blank" rel="noopener">Specification</a> &middot; <a href="${esc(v.schema_url)}" target="_blank" rel="noopener">JSON Schema</a></p>`,
+          (v) => `<p>${v.version ? `<strong>${esc(v.version)}</strong> &middot; ` : ""}<a href="${esc(safeUrl(v.spec_url))}" target="_blank" rel="noopener">Specification</a> &middot; <a href="${esc(safeUrl(v.schema_url))}" target="_blank" rel="noopener">JSON Schema</a></p>`,
         )
         .join("")}
     </div>
@@ -451,7 +451,7 @@ function openModal(entry, addToStack = true) {
         ${entry.implementations
           .map(
             (impl) =>
-              `<a href="${esc(impl.url)}" target="_blank" rel="noopener">
+              `<a href="${esc(safeUrl(impl.url))}" target="_blank" rel="noopener">
              ${esc(impl.name)}${impl.language ? " (" + esc(impl.language) + ")" : ""}
            </a>`,
           )
@@ -581,3 +581,15 @@ function esc(str) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 }
+
+// Links from submitted data: only http(s) (no javascript: URLs).
+function safeUrl(u) {
+  return /^https?:\/\//i.test(u || "") ? u : "#";
+}
+
+// Navigation between conventions. No inline handlers: submitted values never
+// end up in a script context.
+document.addEventListener("click", (ev) => {
+  const a = ev.target.closest("a[data-nav-uuid]");
+  if (a) navigateToUuid(ev, a.dataset.navUuid);
+});
