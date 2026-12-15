@@ -441,6 +441,9 @@ jobs:
   # with 'Found 0 artifact(s)'
   deploy-pages:
     needs: upload-pages
+    # always(): the default success() also fails on skipped jobs upstream
+    # (accept-submissions, build-catalogs) on PR and manual runs
+    if: always() && needs.upload-pages.result == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Deploy to GitHub Pages
