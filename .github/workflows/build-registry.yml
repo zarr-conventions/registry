@@ -286,21 +286,6 @@ jobs:
           done
           exit 1
 
-      - name: Setup Pages
-        if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
-        uses: actions/configure-pages@v4
-
-      - name: Upload Pages artifact
-        if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: site/
-
-      - name: Deploy to GitHub Pages
-        if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
-        id: deployment
-        uses: actions/deploy-pages@v4
-        
   # ── Accept submissions and build on push to main ─────────────────────────
   accept-submissions:
     if: github.event_name == 'push'
@@ -434,14 +419,10 @@ jobs:
           done
           exit 1
 
-  deploy-pages:
-    # After build-staged-catalog, so the deployed site includes the rebuilt staged.json
+  upload-pages:
     needs: [build-catalogs, build-staged-catalog]
-    if: always() && github.event_name == 'push' && needs.build-catalogs.result == 'success'
+    if: always() && needs.build-staged-catalog.result == 'success'
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -456,6 +437,12 @@ jobs:
         with:
           path: site/
 
+  # Separate job: uploading and deploying in the same job intermittently fails
+  # with 'Found 0 artifact(s)'
+  deploy-pages:
+    needs: upload-pages
+    runs-on: ubuntu-latest
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
