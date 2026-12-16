@@ -47,7 +47,11 @@ Keep this UUID — it is the permanent identifier for your convention.
 
 ### 2. Create the submission file
 
-Create a file named `{your-uuid}.json` in this directory (`submissions/`).
+Create a file named `{your-uuid}.json` in this directory (`submissions/`). You
+don't need access to this repository. Use GitHub's web editor or fork the
+repository, add your file under submissions/, and open a pull request from the
+fork.
+
 Use the template below, filling in all mandatory fields.
 
 ```json
@@ -86,11 +90,19 @@ commit); each `schema_url` must be unique in the registry. On acceptance the
 registry stores these three fields as the first entry of the convention's
 `versions` array; later versions are added by a modification PR.
 
-**Do not set** `registered` or `status_changed` — these are added automatically on merge.
+**Do not set** `registered` or `status_changed` — these are added automatically
+on merge.
 
-If your convention uses other conventions, enter the UUIDs of those other conventions
-in the `composes` field as a comma-separated list of double-quoted UUIDs. Use
-`{uuid}_{version}` to require a specific version of a composed convention.
+If your convention uses other conventions as a **dependency**, enter the UUIDs of
+those other conventions in the `composes` field as a comma-separated list of
+double-quoted UUIDs. Use `{uuid}_{version}` to require a specific version of a
+composed convention. A dependency means that your convention needs the support
+of another convention to function properly. In practice this means that the other
+convention is used in the schema of your convention (possibly as an optional or
+conditional field). If your convention composes optionally with another convention -
+meaning that your convention can function properly on its own, the other convention
+only adds value or purpose to your convention - you should not include it here but
+describe the collaborative relationship in the specification.
 
 If your convention already has some implementations (tools or publicly accessible
 data sets) enter them under `implementations` using a comma-sparated list of code blocks
