@@ -9,14 +9,14 @@ on:
       - "registry/**.json"
       - "submissions/**.json"
       - "site/**"
-  # pull_request_target runs in the context of main with a write token, also for PRs
-  # from forks. SAFE ONLY BECAUSE the jobs triggered by it never check out or run
-  # code from the PR: submissions are read through the API as data, and every
-  # value taken from them is passed through env, never interpolated into a script.
-  pull_request_target:
-    types: [opened, reopened, synchronize, labeled]
-    paths:
-      - "submissions/**.json"
+  # Staging runs after validation has passed. workflow_run runs in the context of
+  # main with a write token, also for PRs from forks. SAFE ONLY BECAUSE the jobs
+  # triggered by it never check out or run code from the PR: submissions are read
+  # through the API as data, and every value taken from them is passed through
+  # env, never interpolated into a script.
+  workflow_run:
+    workflows: ["Validate submission"]
+    types: [completed]
 
 permissions:
   actions: read
@@ -33,11 +33,14 @@ concurrency:
 jobs:
   # ── Label and comment on new submission PRs ──────────────────────────────
   stage-submission:
-    if: github.event_name == 'pull_request_target'
+    if: >-
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        # Default ref (main). Never check out the PR head in a pull_request_target job.
+        # Default ref (main). Never check out the PR head in a workflow_run job.
         uses: actions/checkout@v4
 
       - name: Setup Node.js
@@ -49,8 +52,20 @@ jobs:
         id: details
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
+
+          # workflow_run.pull_requests is empty for PRs from forks: find the PR by its head commit
+          PR_NUMBER=$(curl -s \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github.v3+json" \
+            "https://api.github.com/repos/${{ github.repository }}/pulls?state=open&per_page=100" \
+            | jq -r --arg sha "$HEAD_SHA" '[.[] | select(.head.sha == $sha) | .number][0] // empty')
+          if [ -z "$PR_NUMBER" ]; then
+            echo "no_new=true" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+          echo "pr_number=$PR_NUMBER" >> $GITHUB_OUTPUT
 
           FILES=$(curl -s \
             -H "Authorization: Bearer $GH_TOKEN" \
@@ -88,6 +103,8 @@ jobs:
       - name: Add staged label
         if: steps.details.outputs.no_new != 'true'
         uses: actions/github-script@v7
+        env:
+          PR_NUMBER: ${{ steps.details.outputs.pr_number }}
         with:
           script: |
             // Ensure label exists
@@ -114,7 +131,7 @@ jobs:
             await github.rest.issues.addLabels({
               owner: context.repo.owner,
               repo: context.repo.repo,
-              issue_number: context.payload.pull_request.number,
+              issue_number: Number(process.env.PR_NUMBER),
               labels: ['staged']
             });
 
@@ -122,6 +139,7 @@ jobs:
         if: steps.details.outputs.no_new != 'true'
         uses: actions/github-script@v7
         env:
+          PR_NUMBER: ${{ steps.details.outputs.pr_number }}
           S_NAME: ${{ steps.details.outputs.name }}
           S_TITLE: ${{ steps.details.outputs.title }}
           S_KEY: ${{ steps.details.outputs.namespace_key }}
@@ -138,7 +156,7 @@ jobs:
             await github.rest.issues.createComment({
               owner: context.repo.owner,
               repo: context.repo.repo,
-              issue_number: context.payload.pull_request.number,
+              issue_number: Number(process.env.PR_NUMBER),
               body: [
                 `## 📋 Convention submission received`,
                 ``,
