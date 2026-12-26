@@ -35,7 +35,9 @@
     ],
     "_pr_url": "https://github.com/zarr-conventions/registry/pull/11",
     "_pr_number": 11,
-    "submitted": "2026-12-13"
+    "submitted": "2026-12-13",
+    "_changes_requested": false,
+    "review_ends": "2026-12-27"
   },
   {
     "uuid": "6ca4454a-658a-4348-a667-b39ced0e58cb",
@@ -74,7 +76,9 @@
     ],
     "_pr_url": "https://github.com/zarr-conventions/registry/pull/12",
     "_pr_number": 12,
-    "submitted": "2026-12-15"
+    "submitted": "2026-12-15",
+    "_changes_requested": false,
+    "review_ends": "2026-12-29"
   },
   {
     "uuid": "d517ea5f-92bb-4df1-8bbf-db736286a307",
@@ -112,6 +116,8 @@
     ],
     "_pr_url": "https://github.com/zarr-conventions/registry/pull/13",
     "_pr_number": 13,
-    "submitted": "2026-12-17"
+    "submitted": "2026-12-17",
+    "_changes_requested": false,
+    "review_ends": "2026-12-31"
   }
 ]
