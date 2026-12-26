@@ -2,6 +2,8 @@ name: Build registry
 
 on:
   workflow_dispatch:
+  # Label changes (changes-requested) do not trigger workflows: after setting or
+  # lifting the label, a maintainer starts this workflow by hand ('Run workflow')
   push:
     branches:
       - main
@@ -123,6 +125,15 @@ jobs:
               await github.rest.issues.createLabel({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
+                name: 'changes-requested',
+                color: 'd93f0b',
+                description: 'Registry maintainers requested changes; the review period is paused'
+              });
+            } catch (e) {}
+            try {
+              await github.rest.issues.createLabel({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
                 name: 'modification',
                 color: 'e4e669',
                 description: 'Modification to an existing registry entry'
@@ -171,7 +182,7 @@ jobs:
                 ``,
                 `**Community members:** please review the convention specification and leave comments on this PR.`,
                 ``,
-                `**CDG:** this PR may be merged or closed with a reason after the review period ends on **${reviewEnd}**.`,
+                `**Registry maintainers:** this PR may be merged or closed with a reason after the review period ends on **${reviewEnd}**.`,
                 ``,
                 `> A submission may be rejected if it fails to meet the [registration criteria](https://github.com/${{ github.repository }}/blob/main/submissions/README.md).`
               ].join('\n')
@@ -244,6 +255,28 @@ jobs:
                 --argjson pr_number "$PR_NUMBER" \
                 --arg created "$PR_CREATED" \
                 '(. as $s | del(.version, .schema_url, .spec_url) | . + {versions: [{version: $s.version, schema_url: $s.schema_url, spec_url: $s.spec_url} | with_entries(select(.value != null))]}) + {_pr_url: $pr_url, _pr_number: $pr_number, submitted: (if .submitted then .submitted else $created end)}')
+
+              # Review clock. Registry maintainers pause it with the 'changes-requested'
+              # label. When the label is lifted, the review restarts with 4 days;
+              # otherwise it ends 14 days after submission.
+              SUBMITTED=$(echo "$ENTRY" | jq -r '.submitted')
+              CR=false
+              RESUMED=""
+              if echo "$PR_DATA" | jq -e 'any(.labels[]; .name == "changes-requested")' > /dev/null; then
+                CR=true
+              else
+                RESUMED=$(curl -s \
+                  -H "Authorization: Bearer $GH_TOKEN" \
+                  -H "Accept: application/vnd.github.v3+json" \
+                  "https://api.github.com/repos/${REPO}/issues/${PR_NUMBER}/events?per_page=100" \
+                  | jq -r '[.[] | select(.event == "unlabeled" and .label.name == "changes-requested") | .created_at[0:10]] | .[-1] // empty')
+              fi
+              if [ -n "$RESUMED" ]; then
+                ENDS=$(date -u -d "$RESUMED +4 days" +%Y-%m-%d)
+              else
+                ENDS=$(date -u -d "$SUBMITTED +14 days" +%Y-%m-%d)
+              fi
+              ENTRY=$(echo "$ENTRY" | jq --argjson cr "$CR" --arg ends "$ENDS" '. + {_changes_requested: $cr, review_ends: $ends}')
 
               ENTRIES=$(echo "$ENTRIES" | jq ". + [$ENTRY]")
               echo "Added entry: $(echo "$ENTRY" | jq -r '.name')"

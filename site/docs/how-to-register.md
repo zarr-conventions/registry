@@ -29,6 +29,20 @@ it with a reason (rejected).
 When comments require a significant change in the convention, the review
 period may be extended.
 
+### Changes requested
+
+If a submission needs changes, a registry maintainer sets the
+`changes-requested` label on the pull request and explains what is needed in a
+comment. The convention then shows **Changes requested** on the Staged page in
+place of the days remaining, and the review clock is paused, so the review
+period cannot run out while the submitter is working on the changes. The
+submitter updates the pull request. When the maintainers are satisfied, they
+remove the label and the review period restarts with 4 days remaining.
+
+Setting or removing the label does not update the Staged page by itself.
+After a label change, a registry maintainer starts the "Build registry"
+workflow from the Actions tab (Run workflow) to update the page.
+
 Rejections are typically for technical reasons such as an inaccessible spec
 URL or a malformed JSON entry, not for design disagreements.
 

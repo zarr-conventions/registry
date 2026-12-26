@@ -103,11 +103,20 @@ async function loadCatalog() {
   }
 }
 
-function daysRemaining(submittedDate) {
-  if (!submittedDate) return null;
-  const submitted = new Date(submittedDate);
-  const reviewEnd = new Date(submitted);
-  reviewEnd.setDate(reviewEnd.getDate() + 14);
+// End of the review period: set by the registry build (review_ends), which
+// restarts the clock after the 'changes-requested' flag is lifted. Entries
+// without it (local builds) get 14 days from submission.
+function reviewEnds(entry) {
+  if (entry.review_ends) return new Date(entry.review_ends);
+  if (!entry.submitted) return null;
+  const d = new Date(entry.submitted);
+  d.setDate(d.getDate() + 14);
+  return d;
+}
+
+function daysRemaining(entry) {
+  const reviewEnd = reviewEnds(entry);
+  if (!reviewEnd) return null;
   const now = new Date();
   const diff = Math.ceil((reviewEnd - now) / (1000 * 60 * 60 * 24));
   return diff;
@@ -132,8 +141,9 @@ function sortEntries(entries) {
   }
   if (PAGE === "staged") {
     return [...entries].sort((a, b) => {
-      const da = daysRemaining(a.submitted) ?? 999;
-      const db = daysRemaining(b.submitted) ?? 999;
+      // Entries with changes requested (paused clock) go last
+      const da = a._changes_requested ? 9999 : (daysRemaining(a) ?? 999);
+      const db = b._changes_requested ? 9999 : (daysRemaining(b) ?? 999);
       return da - db;
     });
   }
@@ -230,13 +240,12 @@ function renderCard(entry) {
         </span>`
       : "";
 
-  const daysLeft =
-    PAGE === "staged" && entry.submitted
-      ? daysRemaining(entry.submitted)
-      : null;
+  const daysLeft = PAGE === "staged" ? daysRemaining(entry) : null;
 
   const daysLabel =
-    daysLeft !== null
+    PAGE === "staged" && entry._changes_requested
+      ? `<span class="badge badge-changes-requested">Changes requested</span>`
+      : daysLeft !== null
       ? daysLeft > 0
         ? `<span class="badge badge-days-remaining">${daysLeft} day${daysLeft !== 1 ? "s" : ""} remaining</span>`
         : `<span class="badge badge-days-expired">Review period ended</span>`
@@ -335,10 +344,7 @@ function openModal(entry, addToStack = true) {
        </div>`
     : "";
 
-  const days =
-    PAGE === "staged" && entry.submitted
-      ? daysRemaining(entry.submitted)
-      : null;
+  const days = PAGE === "staged" ? daysRemaining(entry) : null;
 
   const reviewHTML =
     PAGE === "staged"
@@ -346,19 +352,26 @@ function openModal(entry, addToStack = true) {
          <h3>Community review</h3>
          ${
            entry.submitted
-             ? `
+             ? entry._changes_requested
+               ? `
+         <p>
+           Submitted: ${esc(entry.submitted)}<br>
+           <strong>Changes requested</strong><br>
+           The registry maintainers have asked the submitter for changes. The review
+           period is paused, and restarts with 4 days when the maintainers lift the flag.
+         </p>`
+               : `
          <p>
            Submitted: ${esc(entry.submitted)}<br>
            Review period ends: ${(() => {
-             const d = new Date(entry.submitted);
-             d.setDate(d.getDate() + 14);
-             return d.toISOString().split("T")[0];
+             const d = reviewEnds(entry);
+             return d ? d.toISOString().split("T")[0] : "";
            })()}<br>
            <strong>${
              days !== null
                ? days > 0
                  ? `${days} day${days !== 1 ? "s" : ""} remaining`
-                 : "Review period has ended — awaiting CDG decision"
+                 : "Review period has ended — awaiting a decision by the registry maintainers"
                : ""
            }</strong>
          </p>`

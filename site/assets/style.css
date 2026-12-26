@@ -585,6 +585,16 @@ footer {
   border-style: dashed;
 }
 
+/* ── Changes requested badge ── */
+.badge-changes-requested {
+  background: #ffedd5;
+  color: #9a3412;
+  font-size: 0.72rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 2rem;
+  font-weight: 500;
+}
+
 /* ── Superseded badge ── */
 .badge-superseded {
   background: #fef3c7;
