@@ -73,5 +73,43 @@
     "registered": "2026-12-27",
     "status_changed": "2026-12-27",
     "used_by": []
+  },
+  {
+    "uuid": "d517ea5f-92bb-4df1-8bbf-db736286a307",
+    "name": "table",
+    "namespace": {
+      "style": "prefixed",
+      "key": "table:"
+    },
+    "title": "Table Convention",
+    "description": "Tabular data as a group of row-aligned column arrays",
+    "maintainers": [
+      "@pvanlaake"
+    ],
+    "maturity": "pilot",
+    "tags": [
+      "table",
+      "tabular_data",
+      "geometry"
+    ],
+    "composes": [],
+    "implementations": [
+      {
+        "name": "zarr.conventions",
+        "description": "R package with selected Zarr conventions",
+        "url": "https://github.com/R-CF/zarr.conventions",
+        "language": "R"
+      }
+    ],
+    "versions": [
+      {
+        "version": "v1.0.0",
+        "schema_url": "https://raw.githubusercontent.com/R-CF/zarr_convention_table/refs/tags/v1.0.0/schema.json",
+        "spec_url": "https://github.com/R-CF/zarr_convention_table/blob/v1.0.0/README.md"
+      }
+    ],
+    "registered": "2027-01-02",
+    "status_changed": "2027-01-02",
+    "used_by": []
   }
 ]

@@ -18,5 +18,15 @@
     "tags": "language localization attributes",
     "maturity": "pilot",
     "maintainers": "@pvanlaake"
+  },
+  {
+    "uuid": "d517ea5f-92bb-4df1-8bbf-db736286a307",
+    "name": "table",
+    "namespace_key": "table:",
+    "title": "Table Convention",
+    "description": "Tabular data as a group of row-aligned column arrays",
+    "tags": "table tabular_data geometry",
+    "maturity": "pilot",
+    "maintainers": "@pvanlaake"
   }
 ]
